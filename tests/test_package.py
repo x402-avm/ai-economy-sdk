@@ -53,8 +53,16 @@ def test_unknown_network_raises_typed_error():
 
 
 def test_import_emits_no_deprecation_warnings():
+    # Only warnings raised from our own code count. Dependencies (for example FastAPI's
+    # OpenTelemetry import) may emit their own deprecation warnings that we can't fix.
+    code = (
+        "import warnings\n"
+        "warnings.filterwarnings('error', category=DeprecationWarning,"
+        " module=r'(ai_economy_sdk|x402_algorand)(\\.|$)')\n"
+        "import ai_economy_sdk\n"
+    )
     out = subprocess.run(
-        [sys.executable, "-W", "error::DeprecationWarning", "-c", "import ai_economy_sdk"],
+        [sys.executable, "-c", code],
         capture_output=True,
         text=True,
     )
